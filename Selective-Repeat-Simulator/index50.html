@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8"/>
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+
+  <title>
+    Selective Repeat ARQ Simulator
+  </title>
+
+  <!-- Bootstrap -->
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap Icons -->
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+  />
+
+  <!-- CSS -->
+
+  <link rel="stylesheet" href="style39.css"/>
+
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+
+<div class="container-fluid py-4">
+
+  <!-- Header -->
+
+  <div class="hero-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+      <div>
+
+        <h1 class="main-title">
+
+          <i class="bi bi-diagram-3-fill"></i>
+
+          Selective Repeat ARQ
+
+        </h1>
+
+        <p class="subtitle">
+
+          Sliding Window Protocol Simulator
+
+        </p>
+
+      </div>
+
+      <div class="protocol-badge">
+
+        WINDOW SIZE =
+        <span id="badge-ws">4</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Controls -->
+
+  <div class="glass-card mb-4">
+
+    <div class="top-bar">
+
+      <!-- Window Size -->
+
+      <div class="ctrl">
+
+        <label for="ws">
+
+          Window Size
+
+          <span id="ws-val">4</span>
+
+        </label>
+
+        <input
+          type="range"
+          id="ws"
+          min="2"
+          max="8"
+          value="4"
+          aria-label="Window Size"
+          title="Window Size"
+        >
+
+      </div>
+
+      <!-- Total Frames -->
+
+      <div class="ctrl">
+
+        <label for="tf">
+
+          Total Frames
+
+          <span id="tf-val">12</span>
+
+        </label>
+
+        <input
+          type="range"
+          id="tf"
+          min="6"
+          max="20"
+          value="12"
+          aria-label="Total Frames"
+          title="Total Frames"
+        >
+
+      </div>
+
+      <!-- Loss Probability -->
+
+      <div class="ctrl">
+
+        <label for="lp">
+
+          Loss Probability
+
+          <span id="lp-val">20%</span>
+
+        </label>
+
+        <input
+          type="range"
+          id="lp"
+          min="0"
+          max="60"
+          value="20"
+          step="5"
+          aria-label="Loss Probability"
+          title="Loss Probability"
+        >
+
+      </div>
+
+      <!-- Speed -->
+
+      <div class="ctrl">
+
+        <label for="sp">
+
+          Speed
+
+          <span id="sp-val">2×</span>
+
+        </label>
+
+        <input
+          type="range"
+          id="sp"
+          min="1"
+          max="4"
+          value="2"
+          aria-label="Speed"
+          title="Speed"
+        >
+
+      </div>
+
+      <!-- Buttons -->
+
+      <div class="btns">
+
+        <button
+          class="primary"
+          id="btn-start"
+        >
+
+          <i class="bi bi-play-fill"></i>
+
+          Start
+
+        </button>
+
+        <button id="btn-step">
+
+          <i class="bi bi-send-fill"></i>
+
+          Step
+
+        </button>
+
+        <button id="btn-pause">
+
+          <i class="bi bi-pause-fill"></i>
+
+          Pause
+
+        </button>
+
+        <button id="btn-reset">
+
+          <i class="bi bi-arrow-counterclockwise"></i>
+
+          Reset
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Stats -->
+
+  <div class="stats-row">
+
+    <div class="stat-card blue">
+
+      <div class="stat-label">
+        Frames Sent
+      </div>
+
+      <div class="stat-val" id="s-sent">
+        0
+      </div>
+
+    </div>
+
+    <div class="stat-card green">
+
+      <div class="stat-label">
+        ACKed
+      </div>
+
+      <div class="stat-val" id="s-acked">
+        0
+      </div>
+
+    </div>
+
+    <div class="stat-card orange">
+
+      <div class="stat-label">
+        Retransmits
+      </div>
+
+      <div class="stat-val" id="s-retx">
+        0
+      </div>
+
+    </div>
+
+    <div class="stat-card red">
+
+      <div class="stat-label">
+        Dropped
+      </div>
+
+      <div class="stat-val" id="s-drop">
+        0
+      </div>
+
+    </div>
+
+    <div class="stat-card purple">
+
+      <div class="stat-label">
+        Efficiency
+      </div>
+
+      <div class="stat-val" id="s-eff">
+        —
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Formula -->
+
+  <div class="formula-box mb-4">
+
+    η = N / (1 + 2a)
+
+  </div>
+
+  <!-- Canvas -->
+
+  <div class="canvas-wrap">
+
+    <canvas
+      id="cvs"
+      height="700"
+    ></canvas>
+
+  </div>
+
+  <!-- Legend -->
+
+  <div class="legend-box mt-4">
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color inflight"
+      ></span>
+
+      In-flight (FWD)
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color acked"
+      ></span>
+
+      ACKed
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color lost"
+      ></span>
+
+      Lost / NACK
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color retx"
+      ></span>
+
+      Retransmit
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color waiting"
+      ></span>
+
+      Waiting
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color sender"
+      ></span>
+
+      Sender Window
+
+    </div>
+
+    <div class="legend-item">
+
+      <span
+        class="legend-color receiver"
+      ></span>
+
+      Receiver Window
+
+    </div>
+
+  </div>
+
+  <!-- Logs -->
+
+  <div class="section-label mt-4">
+
+    Protocol Logs
+
+  </div>
+
+  <div class="log-box" id="log"></div>
+
+</div>
+
+<script src="script2.js"></script>
+
+</body>
+
+</html>
